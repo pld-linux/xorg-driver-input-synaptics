@@ -203,7 +203,7 @@ index 4086aba..63c4536 100644
          XisbFree(priv->comm.buffer);
 +    free_shm_data(priv);
      free(priv->proto_data);
-     free(priv->timer);
+     TimerFree(priv->timer);
      free(priv);
 @@ -1110,6 +1182,7 @@ DeviceClose(DeviceIntPtr dev)
      RetValue = DeviceOff(dev);
@@ -322,7 +322,7 @@ index 91e20e6..409722e 100644
  #include <sys/time.h>
  #include <unistd.h>
  #include <string.h>
-@@ -44,6 +45,7 @@
+@@ -45,6 +46,7 @@
  #include <X11/extensions/XI.h>
  #include <X11/extensions/XInput.h>
  #include "synaptics-properties.h"
@@ -330,7 +330,7 @@ index 91e20e6..409722e 100644
  
  #ifndef XATOM_FLOAT
  #define XATOM_FLOAT "FLOAT"
-@@ -191,6 +193,108 @@ parse_cmd(char *cmd, struct Parameter **
+@@ -192,6 +194,108 @@ parse_cmd(char *cmd, struct Parameter **
      return 0;
  }
  
@@ -439,9 +439,9 @@ index 91e20e6..409722e 100644
  /** Init display connection or NULL on error */
  static Display *
  dp_init(void)
-@@ -468,7 +572,11 @@ dp_show_settings(Display * dpy, XDevice
- static void
- usage(void)
+@@ -469,7 +573,11 @@ dp_show_settings(Display * dpy, XDevice
+ static void _X_NORETURN
+ usage(int exitstatus)
  {
 -    fprintf(stderr, "Usage: synclient [-h] [-l] [-V] [-?] [var1=value1 [var2=value2] ...]\n");
 +    fprintf(stderr,
@@ -452,7 +452,7 @@ index 91e20e6..409722e 100644
      fprintf(stderr, "  -l List current user settings\n");
      fprintf(stderr, "  -V Print synclient version string and exit\n");
      fprintf(stderr, "  -? Show this help message\n");
-@@ -480,7 +588,9 @@ int
+@@ -481,7 +589,9 @@ int
  main(int argc, char *argv[])
  {
      int c;
@@ -462,8 +462,8 @@ index 91e20e6..409722e 100644
      int first_cmd;
  
      Display *dpy;
-@@ -490,8 +600,13 @@ main(int argc, char *argv[])
-         dump_settings = 1;
+@@ -502,8 +612,13 @@ main(int argc, char *argv[])
+     }
  
      /* Parse command line parameters */
 -    while ((c = getopt(argc, argv, "lV?")) != -1) {
@@ -472,18 +472,18 @@ index 91e20e6..409722e 100644
 +        case 'm':
 +            do_monitor = 1;
 +            if ((delay = atoi(optarg)) < 0)
-+                usage();
++                usage(EXIT_FAILURE);
 +            break;
          case 'l':
              dump_settings = 1;
              break;
-@@ -505,9 +620,13 @@ main(int argc, char *argv[])
+@@ -518,9 +633,13 @@ main(int argc, char *argv[])
      }
  
      first_cmd = optind;
 -    if (!dump_settings && first_cmd == argc)
 +    if (!do_monitor && !dump_settings && first_cmd == argc)
-         usage();
+         usage(EXIT_FAILURE);
  
 +    /* Connect to the shared memory area */
 +    if (do_monitor)
